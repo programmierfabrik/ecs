@@ -27,6 +27,10 @@ logger = get_task_logger(__name__)
 def render_submission_form(submission_form_id=None):
     try:
         sf = SubmissionForm.unfiltered.get(id=submission_form_id)
+        if sf.pdf_document_id:
+            # Rendered already (e.g. by hand, then replayed by repair_signal_gap).
+            logger.info("SubmissionForm(id=%d) already has a PDF", submission_form_id)
+            return
         sf.render_pdf_document()
     except SubmissionForm.DoesNotExist:
         logger.error("SubmissionForm(id=%d) doesn't exist", submission_form_id)
