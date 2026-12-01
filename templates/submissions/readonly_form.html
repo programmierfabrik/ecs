@@ -38,6 +38,12 @@
                 <span class="ctr-filter-dot"></span>
                 Show only DE and EN documents
             </span>
+            {% if can_refetch_ctis %}
+                <form method="post" action="{% url 'core.submission.refetch_ctis_study' submission_pk=submission.pk %}" class="d-inline ml-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary btn-sm" title="Lädt die Daten dieser CTIS-Revision erneut, falls CTIS sie beim Import noch unvollständig geliefert hat. Erzeugt keine neue Version.">CTIS-Daten neu abrufen</button>
+                </form>
+            {% endif %}
         {% else %}
             {% if submission_form|allows_edits_by:user %}
                 <a class="btn btn-primary" href="{% url 'core.submission.copy_latest_submission_form' submission_pk=submission.pk %}">

@@ -231,6 +231,20 @@ def fetch_ctis_document(download_path):
     }
 
 
+def refetch_ctis_study(ctr_form):
+    """
+    Re-reads an already imported CTIS revision and overwrites its payload in
+    place. CTIS can answer before a revision is complete - documents still
+    missing, fields still empty - and fills it in minutes later; this is not a
+    new version, so nothing is created and no workflow is started (the
+    post_save receiver acts on creation only).
+    """
+    data = fetch_ctis_study(ctr_form.ctis_number)
+    ctr_form.application = data['application']
+    ctr_form.documents = data['documents']
+    ctr_form.save(update_fields=('application', 'documents'))
+
+
 @transaction.atomic
 def import_or_sync_ctis_study(ctis_number):
     """

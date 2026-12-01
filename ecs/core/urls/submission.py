@@ -34,6 +34,7 @@ urlpatterns = (
 
     path('<int:submission_pk>/', views.view_submission, name='view_submission'),
     path('<int:submission_pk>/ctis/sync/', ctis_views.sync_ctis_study, name='core.submission.sync_ctis_study'),
+    path('<int:submission_pk>/ctis/refetch/', ctis_views.refetch_ctis_study, name='core.submission.refetch_ctis_study'),
     path('<int:submission_pk>/copy/', views.copy_latest_submission_form, name='core.submission.copy_latest_submission_form'),
     path('<int:submission_pk>/amend/<int:notification_type_pk>/', views.copy_latest_submission_form, name='core.submission.copy_latest_submission_form_by_notification_pk'),
     path('<int:submission_pk>/export/', views.export_submission, name='core.submission.export_submission'),

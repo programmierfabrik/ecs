@@ -1,6 +1,9 @@
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
+from ecs.core import ctis
 from ecs.core.ctis import (
     CTISError, CTISNoInitialApplication, CTISNotConfigured, ctis_configured,
     import_or_sync_ctis_study,
@@ -78,3 +81,24 @@ def sync_ctis_study(request, submission_pk=None):
         else:
             messages.error(request, 'Ungültige CTIS-Nummer.')
     return redirect('view_submission', submission_pk=target.pk)
+
+
+@require_POST
+@user_group_required('CTIS Importer')
+def refetch_ctis_study(request, submission_pk=None):
+    submission = get_object_or_404(Submission, pk=submission_pk)
+    ctr_form = submission.current_ctr_form
+    if ctr_form is None:
+        raise Http404
+    try:
+        ctis.refetch_ctis_study(ctr_form)
+    except CTISNotConfigured:
+        messages.error(request, NOT_CONFIGURED_MESSAGE)
+    except CTISNoInitialApplication:
+        messages.error(request, NO_INITIAL_APPLICATION_MESSAGE)
+    except CTISError:
+        messages.error(request, FAILED_MESSAGE)
+    else:
+        messages.success(request, 'CTIS-Daten für {ctis_number} neu abgerufen.'.format(
+            ctis_number=ctr_form.ctis_number))
+    return redirect('view_submission', submission_pk=submission.pk)

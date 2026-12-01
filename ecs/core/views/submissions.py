@@ -383,6 +383,7 @@ def readonly_submission_form(request, submission_form_pk=None, submission_form=N
         'current_docstash': current_docstash,
         'tags': submission.tags.all(),
         'sync_form': CTISNumberForm() if ctr_submission_form else None,
+        'can_refetch_ctis': bool(ctr_submission_form) and request.user.groups.filter(name='CTIS Importer').exists(),
     }
 
     if ctr_submission_form:
