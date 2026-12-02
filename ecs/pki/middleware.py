@@ -51,8 +51,12 @@ class ClientCertMiddleware(MiddlewareMixin):
             profile = request.user.profile
             if profile.is_internal or profile.is_omniscient_member:
                 certificate = _client_certificate(request)
-                # The certificate identifies the person at the keyboard, who
-                # is the original user when the userswitcher is in use.
-                user = getattr(request, 'original_user', request.user)
-                if certificate is None or certificate.user_id != user.pk:
+                # Binding the certificate to the user is disabled for now:
+                # shared accounts are used with several certificates.
+                # # The certificate identifies the person at the keyboard, who
+                # # is the original user when the userswitcher is in use.
+                # user = getattr(request, 'original_user', request.user)
+                # if certificate is None or certificate.user_id != user.pk:
+                #     raise PermissionDenied()
+                if certificate is None:
                     raise PermissionDenied()
